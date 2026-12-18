@@ -120,7 +120,7 @@ Middleware + RLS の2層で認可を実施。全操作を権限に応じて制�
 | 1 | Guest | Public pages |
 | 2 | `viewer` | Logged in, awaiting approval |
 | 3 | `member` | + Member-only pages (選手成績 / 出欠 / オーダー表 / 会員専用投稿 / スコアブック閲覧) + 予定（試合・練習・懇親会） |
-| 4 | `editor` | + Content CRUD (8 edit pages + inline editing) |
+| 4 | `editor` | + Content CRUD (10 edit pages + inline editing) + 会計 |
 | 5 | `admin` | + User management, audit logs, trash |
 
 - **Next.js Middleware**: Route-level access control, redirect unauthorized users
@@ -210,7 +210,7 @@ Google Form submit (氏名 + 背番号)
 
 外部CMSを使わず、**Supabase + Next.js で構築した独自CMS**。ソフトデリート、変更履歴、監査ログを標準装備。
 
-- **9 editor pages** (3 groups: 試合関連 / チーム情報 / その他): Results, Schedule, Announcements, Survey, Media, Game Stats, Manager Comment, Team Message, Account
+- **10 editor pages** (3 groups: 試合関連 / チーム情報 / その他): Results, Schedule, Announcements, Survey, Media, Game Stats, Manager Comment, Team Message, Kaikei (会計), Account
 - **Inline editing**: Edit content directly on detail pages (no page transition)
 - **Update tracking**: All tables have `updated_by` (auto-set by DB trigger via `auth.uid()`)
 - **Soft delete + 7-day trash**: Auto-purge via scheduled GitHub Actions
@@ -220,6 +220,7 @@ Google Form submit (氏名 + 背番号)
 - **Manager comment**: `/results/[id]` 試合詳細に member 限定で監督コメント本文を inline 表示、editor のみ投稿 / 編集、1 試合 1 件、履歴 trigger 付き
 - **Members-only posts** (`members_posts`): 2 categories — 会計記録 / 連絡事項
 - **Team message** `/edit/team-message`: editor 以上、home top に DB-backed 表示、履歴保持
+- **Kaikei (会計)** `/edit/kaikei` (2026-12-18): 横 1〜12 月 × 縦 メンバー＋「チーム全体」の入力表に費目ごとの金額を入れ、`/edit/kaikei/report` で年末の収支報告書（借方＝前期より繰越＋収入／貸方＝支出＋次期繰越・摘要は件数から自動・A4 横で印刷）を組む。費目は画面から追加・非表示、同じ金額を複数人に入れる「まとめて入力」付き。editor 以上だけが読み書き（anon は GRANT なし・物理削除なし・変更履歴つき）
 
 ### Game Type Taxonomy (草野球向け)
 
@@ -314,6 +315,7 @@ Storage buckets:
 | `results` | Game results (ワイワイリーグ / 区民大会 / 練習試合 / その他). Soft delete |
 | `schedule` | Events (games, practice, social). Soft delete |
 | `announcements` | News posts. Soft delete |
+| `kaikei_items` / `kaikei_years` / `kaikei_entries` | 会計: 費目・年度（前期より繰越・注記）・入出金（月・費目・選手 or チーム全体・金額）。editor+ only, soft delete, 履歴 `kaikei_entries_history` |
 | `members_posts` | Members-only posts (2 categories: 会計記録 / 連絡事項). Soft delete |
 | `photos` | Photo metadata (Storage integration, FK linkage incl. schedule_id) |
 | `videos` | Videos (YouTube embed URL) |
@@ -463,6 +465,7 @@ Editor (8 pages)
   /edit/game-stats         Per-game stats input hub + [result_id]
   /edit/manager-comment    Manager comment CRUD
   /edit/team-message       Home team message
+  /edit/kaikei             会計（収支の入力）+ /report 収支報告書
   /edit/account            (editor account utilities)
 
 Admin
