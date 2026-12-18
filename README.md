@@ -218,9 +218,9 @@ Google Form submit (氏名 + 背番号)
 - **Audit logs**: All privilege changes and deletions are recorded
 - **Bidirectional linking**: Schedule <-> Results linked by `schedule_id`, photos shared across both (`photos.schedule_id` ties photos to result-less events such as 練習 / 飲み会)
 - **Manager comment**: `/results/[id]` 試合詳細に member 限定で監督コメント本文を inline 表示、editor のみ投稿 / 編集、1 試合 1 件、履歴 trigger 付き
-- **Members-only posts** (`members_posts`): 2 categories — 会計記録 / 連絡事項。「会計記録」の上には会員向けに年度ごとの収支報告書（費目ごとの合計だけ）が出て、editor には入力ページへのボタンも出る
+- **Members-only posts** (`members_posts`): 2 categories — 会計記録 / 連絡事項。「会計記録」の上には会員向けに年度ごとの収支報告書（費目ごとの合計だけ）と予算案が出て、editor には入力ページへのボタンも出る
 - **Team message** `/edit/team-message`: editor 以上、home top に DB-backed 表示、履歴保持
-- **Kaikei (会計)** `/edit/kaikei` (2026-12-18): 横 1〜12 月 × 縦 メンバー＋「チーム全体」の入力表に費目ごとの金額を入れ、`/edit/kaikei/report` で年末の収支報告書（借方＝前期より繰越＋収入／貸方＝支出＋次期繰越・摘要は件数から自動・A4 横で印刷）を組む。費目は画面から追加・非表示、同じ金額を複数人に入れる「まとめて入力」付き。editor 以上だけが読み書き（anon は GRANT なし・物理削除なし・変更履歴つき）。日々の入力は 2027 年度からで、それより前の年度は紙の収支報告書の金額を入れて同じ画面で見られる（内訳の無い年は 12 月・チーム全体にまとめる）。入出金は PostgREST の 1000 行の上限で黙って切れないよう 1000 行ずつ区切って全件読み、途中で失敗したら集計しない。会員は費目と年度だけ読め、入出金は SECURITY DEFINER の関数 `kaikei_report_lines()`（年度・費目・金額ごとの件数だけ・選手は返さない）から報告書を組む＝誰がいくら払ったかは会員に見えない
+- **Kaikei (会計)** `/edit/kaikei` (2026-12-18): 横 1〜12 月 × 縦 メンバー＋「チーム全体」の入力表に費目ごとの金額を入れ、`/edit/kaikei/report` で年末の収支報告書（借方＝前期より繰越＋収入／貸方＝支出＋次期繰越・摘要は件数から自動・A4 横で印刷）を組む。費目は画面から追加・非表示、同じ金額を複数人に入れる「まとめて入力」付き。editor 以上だけが読み書き（anon は GRANT なし・物理削除なし・変更履歴つき）。日々の入力は 2027 年度からで、それより前の年度は紙の収支報告書の金額を入れて同じ画面で見られる（内訳の無い年は 12 月・チーム全体にまとめる）。入出金は PostgREST の 1000 行の上限で黙って切れないよう 1000 行ずつ区切って全件読み、途中で失敗したら集計しない。`/edit/kaikei/budget` で年度ごとの予算案（紙と同じ 借方／貸方 の形・科目は費目と結び付けず紙のとおりに 1 行ずつ・注記つき・前年度の予算案を写して直せる・A4 横で印刷）も入力でき、会員は「会計記録」で収支報告書と予算案を年度ごとに見られる。会員は費目と年度だけ読め、入出金は SECURITY DEFINER の関数 `kaikei_report_lines()`（年度・費目・金額ごとの件数だけ・選手は返さない）から報告書を組む＝誰がいくら払ったかは会員に見えない
 
 ### Game Type Taxonomy (草野球向け)
 
@@ -316,6 +316,7 @@ Storage buckets:
 | `schedule` | Events (games, practice, social). Soft delete |
 | `announcements` | News posts. Soft delete |
 | `kaikei_items` / `kaikei_years` / `kaikei_entries` | 会計: 費目・年度（前期より繰越・注記）・入出金（月・費目・選手 or チーム全体・金額）。editor+ only（会員は費目・年度と関数 `kaikei_report_lines()` の集計だけ）, soft delete, 履歴 `kaikei_entries_history` |
+| `kaikei_budget_lines` | 会計の予算案（年度・収入/支出・科目・金額・摘要・並び順）。会員は読める・editor+ が入力, soft delete |
 | `members_posts` | Members-only posts (2 categories: 会計記録 / 連絡事項). Soft delete |
 | `photos` | Photo metadata (Storage integration, FK linkage incl. schedule_id) |
 | `videos` | Videos (YouTube embed URL) |
@@ -465,7 +466,7 @@ Editor (8 pages)
   /edit/game-stats         Per-game stats input hub + [result_id]
   /edit/manager-comment    Manager comment CRUD
   /edit/team-message       Home team message
-  /edit/kaikei             会計（収支の入力）+ /report 収支報告書
+  /edit/kaikei             会計（収支の入力）+ /report 収支報告書 + /budget 予算案
   /edit/account            (editor account utilities)
 
 Admin
