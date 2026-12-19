@@ -220,7 +220,7 @@ Google Form submit (氏名 + 背番号)
 - **Manager comment**: `/results/[id]` 試合詳細に member 限定で監督コメント本文を inline 表示、editor のみ投稿 / 編集、1 試合 1 件、履歴 trigger 付き
 - **Members-only posts** (`members_posts`): 2 categories — 会計記録 / 連絡事項。「会計記録」の上には会員向けに年度ごとの収支報告書（費目ごとの合計だけ）と予算案が出て、editor には入力ページへのボタンも出る
 - **Team message** `/edit/team-message`: editor 以上、home top に DB-backed 表示、履歴保持
-- **Kaikei (会計)** `/edit/kaikei` (2026-12-18): 横 1〜12 月 × 縦 メンバー＋「チーム全体」の入力表に費目ごとの金額を入れ、`/edit/kaikei/report` で年末の収支報告書（借方＝前期より繰越＋収入／貸方＝支出＋次期繰越・摘要は件数から自動・A4 横で印刷）を組む。費目は画面から追加・非表示、同じ金額を複数人に入れる「まとめて入力」付き。editor 以上だけが読み書き（anon は GRANT なし・物理削除なし・変更履歴つき）。日々の入力は 2027 年度からで、それより前の年度は紙の収支報告書の金額を入れて同じ画面で見られる（内訳の無い年は 12 月・チーム全体にまとめる）。入出金は PostgREST の 1000 行の上限で黙って切れないよう 1000 行ずつ区切って全件読み、途中で失敗したら集計しない。`/edit/kaikei/budget` で年度ごとの予算案（紙と同じ 借方／貸方 の形・科目は費目と結び付けず紙のとおりに 1 行ずつ・注記つき・前年度の予算案を写して直せる・A4 横で印刷）も入力でき、会員は「会計記録」で収支報告書と予算案を年度ごとに見られる。会員は費目と年度だけ読め、入出金は SECURITY DEFINER の関数 `kaikei_report_lines()`（年度・費目・金額ごとの件数だけ・選手は返さない）から報告書を組む＝誰がいくら払ったかは会員に見えない
+- **Kaikei (会計)** `/edit/kaikei` (2026-12-18): 横 1〜12 月 × 縦 メンバー＋「チーム全体」の入力表に費目ごとの金額を入れ、`/edit/kaikei/report` で年末の収支報告書（借方＝前期より繰越＋収入／貸方＝支出＋次期繰越・摘要は件数から自動・A4 横で印刷）を組む。費目は画面から追加・非表示、同じ金額を複数人に入れる「まとめて入力」付き。editor 以上だけが読み書き（anon は GRANT なし・物理削除なし・変更履歴つき）。日々の入力は 2027 年度からで、それより前の年度は紙の収支報告書の金額を入れて同じ画面で見られる（内訳の無い年は 12 月・チーム全体にまとめる）。入出金は PostgREST の 1000 行の上限で黙って切れないよう 1000 行ずつ区切って全件読み、途中で失敗したら集計しない。`/edit/kaikei/budget` で年度ごとの予算案（紙と同じ 借方／貸方 の形・科目は費目と結び付けず紙のとおりに 1 行ずつ・注記つき・前年度の予算案を写して直せる・A4 横で印刷）も入力でき、会員は「会計記録」で収支報告書と予算案を年度ごとに見られる。会員は費目と年度だけ読め、入出金は SECURITY DEFINER の関数 `kaikei_report_lines()`（年度・費目・金額ごとの件数だけ・選手は返さない）から報告書を組む＝誰がいくら払ったかは会員に見えない。入力表は空のマスに「＋」が出て、マスを押すと表の下のその月の入力欄まで画面が動く。パンくずは「トップ / 会員専用 / 会計記録 / 収支の入力」（2026-12-19）。
 - **Parking claims (駐車場代)** `/members-only/parking` (2026-12-19): 会員が車を出して払った駐車場代を、日付・金額・**レシート（写真か PDF・必須）**を付けて自分で入れる（3 本線のメニューと会員専用ページから）。入れた分はそのまま会計の入力表のその人の行・その月に入って集計にも入り、editor 以上が「承認」を押すまで「確認要」と出る（入力表の上に確認要の一覧）。費目の印 `kaikei_items.needs_receipt` が付いた費目（駐車場代）だけが対象で、日付とレシートが必須（DB のトリガーでも断る・日付と年度・月の一致も見る）。会員が読める・入れられるのは自分の選手の行のその費目だけ、できる変更は承認前の取り消しだけ。レシートは非公開の bucket `kaikei-receipts`（`<uid>/…`・本人と editor 以上だけ読める・上書き・削除のポリシーなし）。写真は長辺 1600px の JPEG に縮めてから送る
 
 ### Game Type Taxonomy (草野球向け)
@@ -457,6 +457,7 @@ Auth / Member
   /members-only/players    Player roster
   /members-only/stats      Per-player stats (batting/pitching tabs + season filter + sortable)
   /members-only/posts      Members-only posts (会計記録 / 連絡事項)
+  /members-only/parking    Parking-fee claims (receipt required, editor approves)
   /scorebooks/[result_id]  Scorebook viewer + editor upload
 
 Editor (8 pages)
