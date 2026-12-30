@@ -28,9 +28,9 @@
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | **Next.js 15** (App Router / React 19 / Server Components) |
-| Language | **TypeScript 5.8** (strict mode) |
-| Styling | **Tailwind CSS 4** (PostCSS-first, `@theme` CSS variables) |
+| Framework | **Next.js <!--stat:next-->16<!--/stat-->** (App Router / React <!--stat:react-->19<!--/stat--> / Server Components) |
+| Language | **TypeScript <!--stat:typescript-->5.9<!--/stat-->** (strict mode) |
+| Styling | **Tailwind CSS <!--stat:tailwind-->4<!--/stat-->** (PostCSS-first, `@theme` CSS variables) |
 | Database | **Supabase** (PostgreSQL + RLS + DB Triggers, Tokyo region / Free plan) |
 | Auth | **Supabase Auth** (Google OAuth / SSR cookie pattern)。ログイン失敗時は生の技術エラー（PKCE 等）を表示せずやさしい日本語に変換し、PKCE/verifier 系は1回だけ自動リトライ（ループ防止）で多くは無音でログイン完了 |
 | Storage | **Supabase Storage** (photos + scorebook images, client-side resize) |
@@ -75,7 +75,7 @@
      +-----------------------------+     +--------+----------+
                                                   |
                                          +--------v----------+
-                                         |  Next.js 15 App   |
+                                         |   Next.js App     |
                                          +--------+----------+
                                                   |
                                +------------------+------------------+
@@ -113,7 +113,7 @@
 
 ### 5-Tier Role-Based Access Control
 
-Middleware + RLS の2層で認可を実施。全操作を権限に応じて制御。
+Proxy + RLS の2層で認可を実施。全操作を権限に応じて制御。
 
 | Level | Role | Access |
 |-------|------|--------|
@@ -123,7 +123,7 @@ Middleware + RLS の2層で認可を実施。全操作を権限に応じて制�
 | 4 | `editor` | + Content CRUD (10 edit pages + inline editing) + 会計 |
 | 5 | `admin` | + User management, audit logs, trash |
 
-- **Next.js Middleware**: Route-level access control, redirect unauthorized users
+- **Next.js Proxy** (`proxy.ts`): Route-level access control, redirect unauthorized users
 - **Supabase RLS**: Row-level policies using `get_user_role()` DB function
 - **Component-level**: `useAuth()` hook for conditional UI rendering
 - New OAuth signups auto-receive `viewer` via an `auth.users` trigger
