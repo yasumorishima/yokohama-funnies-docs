@@ -8,9 +8,9 @@
 
 ### どこから見に来ているか
 
-| 直接アクセス | リンク経由 | 検索 | SNS | その他 | スマホから |
+| 直接アクセス | リンク経由 | 検索 | その他 | SNS | スマホから |
 |---:|---:|---:|---:|---:|---:|
-| 50% | 47% | 3% | 0% | 0% | 84% |
+| 52% | 44% | 3% | 1% | 0% | 68% |
 
 <sub>直近30日の割合。参照元は訪問（セッション）ごと、スマホは閲覧ごとに数えています。</sub>
 
@@ -18,7 +18,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="insights/channels-monthly-dark.svg"><img src="insights/channels-monthly-light.svg" alt="月別の参照元の割合" width="100%"></picture>
 
-<sub>最終更新 2026-12-30（JST）・Google Analytics 4 の集計（サイトの [アクセス解析ページ](https://yokohama-funnies.vercel.app/insights) と同じデータの参照元を 5 つにまとめたもの）を GitHub Actions が毎日取得。</sub>
+<sub>最終更新 2026-12-31（JST）・Google Analytics 4 の集計（サイトの [アクセス解析ページ](https://yokohama-funnies.vercel.app/insights) と同じデータの参照元を 5 つにまとめたもの）を GitHub Actions が毎日取得。</sub>
 
 <!-- insights-end -->
 
