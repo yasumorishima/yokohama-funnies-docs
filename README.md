@@ -180,7 +180,7 @@ Google Form submit (氏名 + 背番号)
 
 - **Player roster** `/members-only/players`: 背番号 / ポジション / 打投左右 / status / team_role / 写真 + コメント
 - **Guest players** (`players.is_guest`): 名簿 form の「助っ人」 checkbox、ON で `jersey_number=NULL` 強制、`/stats` 累計から除外、名簿末尾 group
-- **Public ROSTER (№ 06)**: home top の公開 section。`players_public` view（anon-readable、sensitive 列除外 + active + 非削除 + 助っ人除外）経由で写真 + 背番号 + 役職 + 名前 + ポジション + コメントを grid card 表示
+- **Public ROSTER (№ 06)**: home top の公開 section。`players_public` view（anon-readable、sensitive 列除外 + active + 非削除 + 助っ人除外）経由で写真 + 背番号 + 役職 + 名前 + ポジション + コメントを grid card 表示。最初は折りたたみ（「選手 N 人を見る」で開く。「チームメンバーはこちら」から来たときは自動で開く）
 - **対外名 (public_name)**: 選手ごとに公開ページ専用の表示名を設定可能。`players_public` view が `COALESCE(NULLIF(public_name,''), name)` で解決し、設定があれば公開ロスターはその名前、空欄なら本名を表示。会員向けページ（選手名簿 / 成績 / box score）は常に本名
 
 ### Attendance Management
