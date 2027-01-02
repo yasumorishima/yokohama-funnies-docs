@@ -180,7 +180,7 @@ Google Form submit (氏名 + 背番号)
 
 - **Player roster** `/members-only/players`: 背番号 / ポジション / 打投左右 / status / team_role / 写真 + コメント
 - **Guest players** (`players.is_guest`): 名簿 form の「助っ人」 checkbox、ON で `jersey_number=NULL` 強制、`/stats` 累計から除外、名簿末尾 group
-- **Public ROSTER (№ 06)**: home top の公開 section。`players_public` view（anon-readable、sensitive 列除外 + active + 非削除 + 助っ人除外）経由で写真 + 背番号 + 役職 + 名前 + ポジション + コメントを grid card 表示。最初は折りたたみ（「選手 N 人を見る」で開く。「チームメンバーはこちら」から来たときは自動で開く）
+- **Public roster（選手一覧）**: home top の公開 section。`players_public` view（anon-readable、sensitive 列除外 + active + 非削除 + 助っ人除外）経由で写真 + 背番号 + 役職 + 名前 + ポジション + コメントを grid card 表示。最初は折りたたみ（「選手 N 人を見る」で開く。「チームメンバーはこちら」から来たときは自動で開く）
 - **対外名 (public_name)**: 選手ごとに公開ページ専用の表示名を設定可能。`players_public` view が `COALESCE(NULLIF(public_name,''), name)` で解決し、設定があれば公開ロスターはその名前、空欄なら本名を表示。会員向けページ（選手名簿 / 成績 / box score）は常に本名
 
 ### Attendance Management
@@ -249,7 +249,7 @@ Google Form submit (氏名 + 背番号)
 
 - 会場名で地図をセンタリング、ワンタップで経路案内を起動 (モバイルは各アプリで開く)
 - 地図キー未設定の環境では地図を省略し、経路リンクのみを表示（機能は劣化せず動作）
-- **グラウンドの広さ（推定）**: 天気・試合詳細・試合結果の地図の下に、球場の左翼・中堅・右翼までの距離を、航空写真（国土交通省 Project PLATEAU・国土地理院）に線を引いて見せる。本塁が下・中堅が上になるよう回し、どの球場も同じ縮尺。測った値は「約◯m」、公表値が見つかった球場には出典つきで並べる（推定との差は 3m 以内）。測れない会場は何も出さない。公開ページ `/ballparks`「野球場一覧」でチームが使う 7 か所を見くらべられる
+- **グラウンドの広さ（推定）**: 天気・試合詳細・試合結果の地図の下に、球場の左翼・中堅・右翼までの距離を、航空写真（国土交通省 Project PLATEAU・国土地理院）に線を引いて見せる。本塁が下・中堅が上になるよう回し、どの球場も同じ縮尺。測った値は「約◯m」、公表値が見つかった球場には出典つきで並べる（推定との差は 3m 以内）。測れない会場は何も出さない。公開ページ `/ballparks`「野球場一覧」でチームが使う 7 か所を見くらべられる。一覧に無い球場も、測ってあれば予定・試合結果に入れたときに図が出る
 
 ### Weather Forecast Integration
 
@@ -419,7 +419,7 @@ All workflows use **minimal `permissions`** (principle of least privilege).
 - All touch targets >= 44px
 - Dark mode with full color sweep (league badge sky-200, tournament badge rose-200, attendance pill emerald/amber/rose-200, calendar 土曜 + 天気 min temp blue-300 で navy bg 上の視認性確保)
 - `aria-label` on result badges (Win/Loss/Draw)
-- **CONTENTS ナビバンド**: 5 色 card-style + 横スライド snap で 5 セクション（ABOUT / MOMENTS / NEWS / UP NEXT / RECORD）へ即ジャンプ、hint label 2 段表示。UP NEXT（予定）は会員にだけ出す
+- **トップの見出し**: 日本語だけにし、各見出しの終わりに「○○をぜんぶ見る」ボタンを置く（2026-12-28 に、英語の見出しと横に流れる CONTENTS の並びをやめた）
 - **Skeleton loading**: Suspense-based skeleton UI（layout changes auto-propagate to loading state, verified by Playwright e2e）
 - **Unsaved warning**: Click capture intercepts navigation on edit pages
 - **Share button**: Web Share API (mobile native share sheet) with LINE fallback (desktop)
@@ -437,7 +437,7 @@ All workflows use **minimal `permissions`** (principle of least privilege).
 
 ```
 Public
-  /                        Top page (hero + CONTENTS nav + 横浜スタジアム天気 + roster + news + calendar)
+  /                        Top page (recent games + news + upcoming events (members) + photos + about + weather + roster)
   /about                   About the team
   /results                 Game results (filter: ワイワイ/区民大会/練習試合/その他)
   /results/[id]            Game detail (photos, inline stats, scorebook viewer, manager comment)
@@ -450,6 +450,9 @@ Public
   /players/[id]            Player detail
   /search                  Cross-table full-text search
   /weather                 Venue weather forecast (3-day + hourly + WBGT)
+  /ballparks               Ballpark dimensions compared on aerial photos
+  /glossary                Glossary of batting / pitching stats
+  /privacy                 Privacy policy
   /feedback                Feedback form (Google login required)
 
 Auth / Member
@@ -496,7 +499,7 @@ Admin
 | Accent | Orange `#ea580c` |
 | Background (light) | White `#ffffff` + section-alt sky-blue `#dbeafe` (blue-100) + border slate `#cbd5e1` |
 | Mobile font | 18px / line-height 1.7 |
-| Layout | Photo Magazine style — full-width hero (`h-[85vh]`) + bottom-aligned title + editorial `№ 01-05` section labels + 大型 Card (`rounded-3xl border-2 shadow-md`) |
+| Layout | Photo Magazine style — full-width hero (`h-[85vh]`) + bottom-aligned title + 日本語の見出しと「ぜんぶ見る」ボタン + 大型 Card (`rounded-3xl border-2 shadow-md`) |
 | Fonts | Zen Maru Gothic (Japanese 丸ゴシック) + Fredoka (Latin) |
 | GameType badge | ワイワイリーグ = navy (`bg-team/15`) / 区民大会 = rose / その他公式戦 = orange / 練習試合・その他 = gray |
 | Loading icon | `public/cap.png` (background 透過済、帽子シルエットのみ回転)、OG image にも同じ cap を中央配置 |
@@ -507,6 +510,6 @@ Admin
 
 ## Top Page Composition
 
-Hero → トップ通知バー (最新の新着情報1件、押下で #news へジャンプ) → CONTENTS ナビバンド (5 色 card-style + 横スライド snap) → 横浜スタジアム 3 日天気 (M/D + 曜日 + 降水% + 累計 N.Nmm + 雨強度別アイコン、クリックで /weather に遷移) → チームの一言 → № 01 ABOUT US → № 02 MOMENTS (写真) → № 03 NEWS (お知らせ + 監督メッセージ + オーダー表 + 試合予定 + 試合結果〈オーダー表・試合予定は会員だけ〉を *_news view で合流。お知らせ行は複製しない) → № 04 UP NEXT (Google Calendar 風 月間ビュー・会員だけ) → № 05 RECORD → № 06 ROSTER (公開選手名簿)
+Hero → トップ通知バー（最新の新着情報 1 件）→ 最近の試合（今年の勝敗＋直近 3 試合）→ 新着情報（お知らせ + 監督メッセージ + オーダー表 + 試合予定 + 試合結果〈オーダー表・試合予定は会員だけ〉を *_news view で合流。お知らせ行は複製しない）→ 今後の予定（会員だけ）→ 活動の様子（写真）→ チーム紹介 → 球場の天気（横浜スタジアム 3 日分・押すと /weather へ）→ チームの一言 → 選手一覧（最初は折りたたみ）
 
 なお試合予定 (一覧・詳細) には試合当日の天気を「試合日」ラベル付きで表示し、試合の 16 日前から出る (Open-Meteo 無料枠上限)。会場座標は球場マスタ (`lib/venues.ts`、本拠地の清水ヶ丘公園を含む) で解決する。
